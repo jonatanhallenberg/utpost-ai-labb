@@ -74,6 +74,8 @@ npm run perf                          # samma mätning igen, med förbättringen
 
 `npm run perf` kör Lighthouse som en mobil på långsamt 4G (första gången hämtas `@lhci/cli` med npx, det tar en stund). Siffrorna är en modell: jämför dem med varandra, inte med vad ni ser på er egen dator. För att se *varför* en sida är långsam: DevTools → Performance (Local metrics visar LCP-elementet) och Network (storlek och vattenfall), och `npx vite-bundle-visualizer` i `client/` för vad som ligger i varje JavaScript-fil.
 
+**Budgeten** står i `lighthouserc.json` under `assert`: högst 300 kB per sida över nätet, högst 150 kB JavaScript, CLS högst 0,1 (alla tre `error`: bryts de blir jobbet rött) och LCP högst 2,5 s (`warn`). Pröva den lokalt efter en mätning med `npx @lhci/cli@0.16.1 assert`. I pipelinen gör jobbet *Prestanda* samma sak på varje PR: startar appen med compose, kör `npm run perf -- --runs 3` och sedan `assert`.
+
 Mätningarna och optimeringarna skrivs i `docs/performance.md`, renderingsvalet i `docs/decisions/rendering.md`.
 
 ## Konfiguration och hemligheter (M6)

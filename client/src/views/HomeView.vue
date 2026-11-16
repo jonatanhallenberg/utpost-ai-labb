@@ -5,6 +5,7 @@ import { graphql } from '../gql'
 import { useAuthStore } from '../stores/auth'
 import NoticeList from '../components/NoticeList.vue'
 import { formatDifficulty } from '../lib/format'
+import { heroSrc } from '../lib/images'
 
 // Startsidan: EN fråga som ber om exakt de fält mallen nedan visar (skuld 6).
 // M5: frågan skrivs i graphql(`…`) så att codegen ser den. Typen på svaret genereras ur schemat –
@@ -32,8 +33,6 @@ const HomeDocument = graphql(/* GraphQL */ `
       region
       difficulty
       lengthKm
-      bodyHtml
-      heroImage
     }
     popularGuides(limit: 6) {
       slug
@@ -80,7 +79,12 @@ const { data, fetching, error } = useQuery({ query: HomeDocument, variables, req
       fetchpriority="high"
     />
     <h1>Hitta din nästa tur</h1>
-    <p v-if="data">{{ data.guides.length }} guider i {{ data.regions.length }} landskap.</p>
+    <!-- Raden finns från början (tom) och fylls i när API:et svarat – annars trycker den ner resten av sidan (CLS). -->
+    <p class="count">
+      <template v-if="data"
+        >{{ data.guides.length }} guider i {{ data.regions.length }} landskap.</template
+      >
+    </p>
   </section>
 
   <p v-if="error" role="alert">Kunde inte hämta startsidan: {{ error.message }}</p>
@@ -94,7 +98,14 @@ const { data, fetching, error } = useQuery({ query: HomeDocument, variables, req
     <h2>Populärast just nu</h2>
     <ul class="cards">
       <li v-for="g in data.popularGuides" :key="g.slug">
-        <img v-if="g.heroImage" :src="`/bilder/${g.heroImage}`" alt="" />
+        <img
+          v-if="g.heroImage"
+          :src="heroSrc(g.heroImage, 400)"
+          width="400"
+          height="267"
+          loading="lazy"
+          alt=""
+        />
         <RouterLink :to="`/guider/${g.slug}`">{{ g.title }}</RouterLink>
         <span class="muted"> {{ g.region }}</span>
       </li>
@@ -130,6 +141,9 @@ const { data, fetching, error } = useQuery({ query: HomeDocument, variables, req
   border-radius: 6px;
   margin-bottom: 12px;
 }
+.count {
+  min-height: 1.6em;
+}
 .cards {
   list-style: none;
   padding: 0;
@@ -139,6 +153,7 @@ const { data, fetching, error } = useQuery({ query: HomeDocument, variables, req
 }
 .cards img {
   width: 100%;
+  height: auto;
   border-radius: 4px;
   display: block;
 }

@@ -11,6 +11,14 @@ server {
   root /usr/share/nginx/html;
   server_tokens off;   # M8: nginx skriver inte ut sin version i svaren (A02)
 
+  # M10: komprimera text innan den skickas. nginx gör det inte av sig självt – utan de här raderna
+  # går varje JavaScript-fil och varje GraphQL-svar över nätet i full storlek. HTML komprimeras alltid
+  # när gzip är på; övriga typer måste räknas upp. Bilder är redan komprimerade och står inte med.
+  gzip on;
+  gzip_types text/css application/javascript application/json image/svg+xml;
+  gzip_min_length 1024;
+  gzip_proxied any;    # även när anropet kommit genom en proxy (plattformens ingress i molnet)
+
   # Vue Router sköter adresserna i browsern. /guider/kebnekaise finns inte som fil –
   # hittas ingen fil skickas index.html, och routern tar det därifrån.
   location / {
@@ -24,6 +32,13 @@ server {
     include /etc/nginx/security-headers.conf;
     expires 1y;
     add_header Cache-Control "public, immutable";
+  }
+
+  # M10: guidernas bilder. Filnamnet har ingen hash, så browsern får spara dem en vecka – inte ett år.
+  location /bilder/ {
+    include /etc/nginx/security-headers.conf;
+    expires 7d;
+    add_header Cache-Control "public";
   }
 
   # Browsern pratar bara med den här servern. Anrop till /api och /graphql skickas vidare

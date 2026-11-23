@@ -1,0 +1,27 @@
+diff --git a/api/src/graphql/resolvers.js b/api/src/graphql/resolvers.js
+index 9b8dedf..c10a6cd 100644
+--- a/api/src/graphql/resolvers.js
++++ b/api/src/graphql/resolvers.js
+@@ -73,7 +73,7 @@ export const resolvers = {
+   // kostade 1 + 50 frågor i M4; nu 2. Det var N+1-problemet.
+   Tour: {
+     startedAt: (tour) => iso(tour.started_at),
+-    distanceM: (tour) => tour.distance_m,
++    distanceMeters: (tour) => tour.distance_m,
+     user: (tour, args, { loaders }) => loaders.user.load(tour.user_id),
+     guide: (tour, args, { loaders }) => (tour.guide_id ? loaders.guide.load(tour.guide_id) : null),
+     photos: (tour, args, { loaders }) => loaders.photos.load(tour.id),
+diff --git a/api/src/graphql/schema.js b/api/src/graphql/schema.js
+index f2449e9..d20cba1 100644
+--- a/api/src/graphql/schema.js
++++ b/api/src/graphql/schema.js
+@@ -67,7 +67,8 @@ export const typeDefs = /* GraphQL */ `
+     id: ID!
+     title: String!
+     startedAt: String!
+-    distanceM: Int!
++    "Turens längd i meter"
++    distanceMeters: Int!
+     notes: String
+     user: User!
+     guide: Guide

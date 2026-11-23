@@ -5,6 +5,7 @@ import { useQuery } from '@urql/vue'
 import { graphql } from '../gql'
 import NoticeList from '../components/NoticeList.vue'
 import { formatDifficulty } from '../lib/format'
+import { walkingMinutes, formatDuration } from '../lib/duration'
 import { heroSrc } from '../lib/images'
 
 // Detaljvyn: frågan tar en variabel ($slug) i stället för att klistra in adressen i strängen.
@@ -60,7 +61,8 @@ const { data, fetching, error } = useQuery({ query: GuideDocument, variables })
     <h1>{{ data.guide.title }}</h1>
     <p class="muted">
       {{ data.guide.region }} · {{ formatDifficulty(data.guide.difficulty) }} ·
-      {{ data.guide.lengthKm }} km
+      {{ data.guide.lengthKm }} km · ca
+      {{ formatDuration(walkingMinutes(data.guide.lengthKm, data.guide.difficulty)) }}
     </p>
     <!-- M9: notiserna för den här guiden kommer ur CMS:et, som data. Jämför med raden under. -->
     <NoticeList :notices="data.guide.notices" />

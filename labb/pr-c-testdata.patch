@@ -1,0 +1,49 @@
+diff --git a/client/src/views/LoginView.test.ts b/client/src/views/LoginView.test.ts
+index c91efbf..ab64747 100644
+--- a/client/src/views/LoginView.test.ts
++++ b/client/src/views/LoginView.test.ts
+@@ -15,9 +15,15 @@ vi.mock('vue-router', () => ({
+ }))
+ const mockedPost = vi.mocked(post)
+ 
++// Testdata på ett ställe. Påhittade värden som bara finns i testet:
++// ingen riktig användare, inget riktigt lösenord, ingen riktig JWT.
++const TEST_EMAIL = 'anna@example.com'
++const TEST_PASSWORD = 'hemligt123'
++const TEST_TOKEN = 'test-token-abc'
++
+ const fillAndSubmit = async (user: ReturnType<typeof userEvent.setup>) => {
+-  await user.type(screen.getByLabelText('E-post'), 'anna@example.com')
+-  await user.type(screen.getByLabelText('Lösenord'), 'hemligt123')
++  await user.type(screen.getByLabelText('E-post'), TEST_EMAIL)
++  await user.type(screen.getByLabelText('Lösenord'), TEST_PASSWORD)
+   await user.click(screen.getByRole('button', { name: 'Logga in' }))
+ }
+ 
+@@ -41,10 +47,10 @@ describe('LoginView (M8)', () => {
+ 
+   it('rätt uppgifter: token hamnar i minnet, aldrig i localStorage, och vi skickas dit vi var på väg', async () => {
+     mockedPost.mockResolvedValue({
+-      token: 'jwt-fran-api',
++      token: TEST_TOKEN,
+       user: {
+         id: 1,
+-        email: 'anna@example.com',
++        email: TEST_EMAIL,
+         display_name: 'Anna',
+         role: 'member',
+         created_at: '',
+@@ -55,10 +61,10 @@ describe('LoginView (M8)', () => {
+     await fillAndSubmit(user)
+ 
+     expect(mockedPost).toHaveBeenCalledWith('/auth/login', {
+-      email: 'anna@example.com',
+-      password: 'hemligt123',
++      email: TEST_EMAIL,
++      password: TEST_PASSWORD,
+     })
+-    expect(getToken()).toBe('jwt-fran-api')
++    expect(getToken()).toBe(TEST_TOKEN)
+     expect(useAuthStore().user?.display_name).toBe('Anna')
+     expect(localStorage.length).toBe(0)
+     expect(push).toHaveBeenCalledWith('/turer/1/bild')

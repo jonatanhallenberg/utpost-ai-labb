@@ -60,6 +60,27 @@ npm run dev:client                    # Vue-klienten på :3001 med hot reload, /
     npm run mongo:smoke [id]  # skriver en tur ur Postgres som ett dokument i MongoDB och läser tillbaka
     npm run migrate:logs      # alla turer med mätpunkter → MongoDB, med kontroll av antalet (M5)
 
+## AI i flödet (M11)
+
+Tre skript som använder en språkmodell, med samma anrop i botten (`scripts/lib/claude.mjs`). Alla tre kräver en nyckel i miljövariabeln `ANTHROPIC_API_KEY`. Utan nyckel gör de inget anrop och säger det.
+
+```bash
+export ANTHROPIC_API_KEY=...                         # bara i terminalen, aldrig i en fil som committas
+
+git diff main...min-gren -- 'client/src/**' 'api/src/**' > diff.patch
+npm run ai:review -- diff.patch                      # granskningspunkter för en diff
+
+npm run --silent ai:test -- client/src/lib/duration.ts > client/src/lib/duration.ai.test.ts
+npm run --silent ai:test -- client/src/lib/duration.ts docs/gangtid.md > client/src/lib/duration.spec.test.ts
+
+gh run view <id> --log-failed > logg.txt
+npm run ai:fel -- logg.txt                           # förklaring till ett rött jobb
+```
+
+Svaren är förslag. Modellen ser bara det skriptet skickar: diffen, filen eller loggen. Inte resten av repot, inte databasen, inte besluten i `docs/`. Raden `Tokens:` som skripten skriver är det anropet kostade.
+
+I mappen `labb/` ligger fem ändringar som patchar (`pr-a` till `pr-e`), utvärderingsmallen `ai-utvardering.md` och en genererad komponent som inte är anpassad till Utpost (`genererad/`). Utvärderingen av teamets egna PR:ar skrivs i `docs/ai-in-pipeline.md`, beslutet i `docs/decisions/ai-granskning.md`. Reglerna för gångtiden, som `duration.ts` ska följa, står i `docs/gangtid.md`.
+
 ## Snabb (M10)
 
 Skuld 11: en enda bundle, bilder rakt ur kameran, ingen SSR. Arbetssättet är alltid detsamma: **mät, hitta, laga en sak, mät igen.**

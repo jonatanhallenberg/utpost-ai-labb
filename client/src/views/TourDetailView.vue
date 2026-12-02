@@ -2,7 +2,8 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import type { Photo, TourDetail } from '@utpost/shared'
-import { get } from '../api'
+import { get, put } from '../api'
+import { useAuthStore } from '../stores/auth'
 import { elevationGain, formatKm } from '../lib/tours'
 import ElevationChart from '../components/ElevationChart.vue'
 
@@ -10,11 +11,15 @@ const route = useRoute()
 const tour = ref<TourDetail | null>(null)
 const error = ref<string | null>(null)
 const photos = ref<Photo[]>([])
+const auth = useAuthStore()
+const draft = ref('')
+const saved = ref(false)
 
 onMounted(async () => {
   try {
     tour.value = await get<TourDetail>(`/tours/${route.params.id}`)
     photos.value = await get<Photo[]>(`/photos/tour/${route.params.id}`)
+    draft.value = tour.value.notes ?? ''
   } catch (err) {
     error.value = (err as Error).message
   }
@@ -25,6 +30,13 @@ const SHOW_PHOTOS = 10
 const latestPhotos = computed(() =>
   [...photos.value].sort((a, b) => b.id - a.id).slice(0, SHOW_PHOTOS),
 )
+
+// Anteckningarna sparas som de skrivs. Radbrytningar blir <br> när de visas.
+const saveNotes = async () => {
+  const updated = await put<TourDetail>(`/tours/${route.params.id}/notes`, { notes: draft.value })
+  if (tour.value) tour.value.notes = updated.notes
+  saved.value = true
+}
 
 const climb = computed(() => (tour.value ? elevationGain(tour.value.logs) : 0))
 
@@ -39,7 +51,13 @@ const time = (iso: string) => new Date(iso).toLocaleTimeString('sv-SE')
     <p class="muted">
       {{ formatKm(tour.distance_m) }} · {{ tour.logs.length }} mätpunkter · {{ climb }} höjdmeter
     </p>
-    <p v-if="tour.notes">{{ tour.notes }}</p>
+    <p v-if="tour.notes" class="notes" v-html="tour.notes.replace(/\n/g, '<br>')"></p>
+
+    <form v-if="auth.isLoggedIn" class="notes-form" @submit.prevent="saveNotes">
+      <textarea v-model="draft" rows="4" placeholder="Anteckningar från turen"></textarea>
+      <button type="submit">Spara anteckningar</button>
+      <span v-if="saved" class="muted">Sparat</span>
+    </form>
 
     <section v-if="tour.logs.length > 1">
       <h2>Höjdprofil</h2>
@@ -80,6 +98,12 @@ const time = (iso: string) => new Date(iso).toLocaleTimeString('sv-SE')
 .muted {
   color: #777;
   font-size: 14px;
+}
+.notes-form textarea {
+  display: block;
+  width: 100%;
+  max-width: 60ch;
+  margin-bottom: 8px;
 }
 .logs {
   font-size: 14px;

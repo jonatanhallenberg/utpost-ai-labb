@@ -30,6 +30,15 @@ export const post = async <T>(path: string, body: unknown): Promise<T> => {
   return res.json() as Promise<T>
 }
 
+export const put = async <T>(path: string, body: unknown): Promise<T> => {
+  const res = await fetch(`${API_URL}${path}`, {
+    method: 'PUT',
+    headers: headers({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(body),
+  })
+  return res.json() as Promise<T>
+}
+
 export const del = async <T>(path: string): Promise<T> => {
   const res = await fetch(`${API_URL}${path}`, { method: 'DELETE', headers: headers() })
   return res.json() as Promise<T>

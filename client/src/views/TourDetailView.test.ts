@@ -2,9 +2,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/vue'
 import type { Photo, TourDetail } from '@utpost/shared'
 import TourDetailView from './TourDetailView.vue'
+import { createPinia, setActivePinia } from 'pinia'
 import { get } from '../api'
 
-vi.mock('../api', () => ({ get: vi.fn() }))
+vi.mock('../api', () => ({ get: vi.fn(), put: vi.fn() }))
 vi.mock('vue-router', () => ({ useRoute: () => ({ params: { id: '1' } }) }))
 const mockedGet = vi.mocked(get)
 
@@ -30,6 +31,7 @@ const photo: Photo = {
 
 describe('TourDetailView', () => {
   beforeEach(() => {
+    setActivePinia(createPinia())
     mockedGet.mockImplementation(async (path: string) =>
       path.startsWith('/photos/tour/') ? [photo] : tour,
     )

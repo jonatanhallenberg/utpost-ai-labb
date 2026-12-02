@@ -63,6 +63,18 @@ toursRouter.post(
   }),
 );
 
+// Spara anteckningarna på en tur – formuläret på tursidan skickar hit.
+toursRouter.put(
+  '/:id/notes',
+  requireUser,
+  wrap(async (req, res) => {
+    const { notes } = req.body;
+    const result = await pool.query('update tours set notes = $1 where id = $2 returning *', [notes, req.params.id]);
+    if (!result.rows[0]) return res.status(404).json({ error: 'hittades inte' });
+    res.json(result.rows[0]);
+  }),
+);
+
 // Redigera titel och anteckningar i efterhand.
 // M8 (A01, hålsjakten H2): inloggad räckte inte – vem som helst med ett konto kunde byta titel på
 // vilken tur som helst (att appen bara visar knappen på ens egna turer skyddar ingenting). Samma
